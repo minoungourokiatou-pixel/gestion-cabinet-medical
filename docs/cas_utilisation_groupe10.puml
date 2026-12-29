@@ -1,0 +1,50 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Utilisateur" as U
+actor "Secrétaire" as S
+actor "Médecin" as M
+U <|-- S
+U <|-- M
+
+rectangle "Système de gestion du cabinet médical" {
+  usecase "S'authentifier" as AUTH
+
+  usecase "Gérer les patients" as PAT
+  usecase "Gérer les médecins" as MED
+  usecase "Prendre un rendez-vous" as PRDV
+  usecase "Modifier un rendez-vous" as MRDV
+  usecase "Annuler un rendez-vous" as ARDV
+  usecase "Vérifier la disponibilité\ndu créneau" as DISPO
+  usecase "Marquer un rendez-vous honoré" as HON
+  usecase "Signaler les rendez-vous\nnon honorés" as NH
+  usecase "Consulter le planning\nd'un médecin" as PLAN
+  usecase "Consulter les statistiques" as STAT
+
+  usecase "Enregistrer une consultation" as CONS
+  usecase "Corriger un diagnostic" as CORR
+  usecase "Consulter l'historique médical\nd'un patient" as HIST
+}
+
+U -- AUTH
+
+S -- PAT
+S -- MED
+S -- PRDV
+S -- MRDV
+S -- ARDV
+S -- HON
+S -- NH
+S -- PLAN
+S -- STAT
+
+M -- PLAN
+M -- CONS
+M -- CORR
+M -- HIST
+
+PRDV ..> DISPO : <<include>>
+MRDV ..> DISPO : <<include>>
+HIST ..> CONS : <<extend>>
+@enduml

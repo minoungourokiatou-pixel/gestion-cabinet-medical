@@ -1,0 +1,105 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+abstract class Personne {
+  - nom : String
+  - prenom : String
+  - telephone : String
+  # Personne(nom : String, prenom : String, telephone : String)
+  + modifierIdentite(nom : String, prenom : String, telephone : String) : void
+  + getNom() : String
+  + getPrenom() : String
+  + getTelephone() : String
+  + toString() : String
+}
+class Patient {
+  - naissance : LocalDate
+  + setNaissance(d : LocalDate) : void
+  + getNaissance() : LocalDate
+  + getDossier() : DossierMedical
+}
+class Medecin {
+  + getSpecialite() : Specialite
+  + setSpecialite(s : Specialite) : void
+}
+class DossierMedical {
+  - antecedents : String
+  + getAntecedents() : String
+  + setAntecedents(a : String) : void
+  + getConsultations() : List<Consultation>
+  ~ ajouter(c : Consultation) : void
+}
+class RendezVous {
+  ~ date : LocalDateTime
+  + getDate() : LocalDateTime
+  + getStatut() : Statut
+  + getPatient() : Patient
+  + getMedecin() : Medecin
+  + getConsultation() : Consultation
+}
+class Consultation {
+  - motif : String
+  - diagnostic : String
+  - montant : int
+  + corriger(d : String) : void
+  + getMotif() : String
+  + getDiagnostic() : String
+  + getMontant() : int
+  + getRendezVous() : RendezVous
+}
+class Compte {
+  - login : String
+  - empreinte : byte[]
+  + verifier(l : String, mdp : String) : boolean
+  + getLogin() : String
+  + getMedecin() : Medecin
+  - {static} hacher(s : String) : byte[]
+}
+class Cabinet {
+  + ajouterMedecin(m : Medecin, login : String, mdp : String) : void
+  + supprimer(p : Patient) : void
+  + supprimer(m : Medecin) : void
+  + connecter(login : String, mdp : String) : Compte
+  + prendre(p : Patient, m : Medecin, d : LocalDateTime) : void
+  + deplacer(r : RendezVous, d : LocalDateTime) : void
+  + annuler(r : RendezVous) : void
+  + honorer(r : RendezVous) : void
+  + signalerNonHonore(r : RendezVous) : void
+  + consulter(r : RendezVous, motif : String, diagnostic : String) : void
+  - exigerPlanifie(r : RendezVous) : void
+  - verifierCreneau(m : Medecin, d : LocalDateTime, ignore : RendezVous) : void
+}
+enum Specialite {
+  GENERALE
+  PEDIATRIE
+  CARDIOLOGIE
+  GYNECOLOGIE
+  DERMATOLOGIE
+  - tarif : int
+  + getTarif() : int
+}
+enum Statut {
+  PLANIFIE
+  HONORE
+  ANNULE
+  NON_HONORE
+}
+
+Personne <|-- Patient
+Personne <|-- Medecin
+
+Cabinet "1" *-- "0..*" Patient
+Cabinet "1" *-- "0..*" Medecin
+Cabinet "1" *-- "0..*" RendezVous
+Cabinet "1" *-- "1..*" Compte
+
+Patient "1" *-- "1" DossierMedical
+DossierMedical "1" o-- "0..*" Consultation
+Patient "1" -- "0..*" RendezVous
+Medecin "1" -- "0..*" RendezVous
+RendezVous "1" -- "0..1" Consultation
+Compte "1" -- "0..1" Medecin
+
+Medecin --> Specialite
+RendezVous --> Statut
+@enduml
